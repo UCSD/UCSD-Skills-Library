@@ -2,7 +2,6 @@
 name: jira-worklogs
 description: Turn Outlook meetings and Teams chat history into reviewed Jira worklogs and reconcile the day toward a full workload. Use when the user asks to log time to Jira, port calendar meetings into worklogs, fill remaining daily hours, check logged Jira totals, or turn chat history into time entries.
 maintainer: UCSD ITS ETTA Team
-allowed-tools: microsoft365.calendar.events, microsoft365.chat.list, microsoft365.chat.messages, jira.me.get, jira.issues.search, jira.issues.get, jira.worklogs.list, jira.changes.prepare_add_worklog, jira.changes.apply
 ---
 
 # Jira Worklogs
@@ -11,8 +10,9 @@ Turn Outlook meetings and Teams chat activity into reviewed Jira worklogs. All J
 goes through the Jira Harness plugin; if it is not enabled, ask the user to enable it and
 stop. Credentials are managed by the Harness.
 
-Before contacting Jira or Microsoft 365, obtain explicit user approval for the
-sources and date range to read. Read approval never authorizes writes.
+Use only the plugin tools named below. Before contacting Jira or Microsoft 365,
+obtain explicit user approval for the sources and date range to read. Read approval
+never authorizes writes.
 See the [worklog contract](references/worklog-contract.md) for proposal and reporting rules.
 
 ## Inputs

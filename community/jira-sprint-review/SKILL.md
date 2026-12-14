@@ -2,15 +2,14 @@
 name: jira-sprint-review
 description: Review an ending Jira sprint and recommend close, update, or move decisions for every unresolved issue. Use when a sprint has ended, a new sprint is about to start, or the user asks for a sprint transition review.
 maintainer: UCSD ITS ETTA Team
-allowed-tools: jira.issues.search, jira.issues.get, jira.worklogs.list, jira.transitions.list, jira.issues.edit_metadata, jira.changes.prepare_transition, jira.changes.prepare_update_issue, jira.changes.apply
 ---
 
 # Jira Sprint Review
 
 Start with a read-only review of the ending sprint and recommend a next step for each
 unresolved issue. Apply only changes the user explicitly approves after previewing
-them in Harness. Use the Jira plugin for all access. If it is disabled, stop and
-ask the user to enable it.
+them in Harness. Use only the Jira plugin tools named below. If the plugin is
+disabled, stop and ask the user to enable it.
 
 ## Flow
 
