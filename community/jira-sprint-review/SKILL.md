@@ -13,8 +13,8 @@ user to enable it and stop.
 
 ## Flow
 
-1. Confirm the ending sprint ID and next sprint if unclear. Obtain explicit user
-   approval to read Jira for this review before the first search or other Jira call.
+1. Confirm the ending sprint ID and next sprint if unclear. If the user has not
+   explicitly approved reading Jira for this review, ask before the first Jira call.
    The plugin cannot list board sprints. Use `jira.issues.search` for the confirmed
    sprint and page through results. Reconcile moves and closures with the user.
 2. Group the ending sprint's issues: likely close, ask user, already closed, already moved.

@@ -54,7 +54,9 @@ See the [worklog contract](references/worklog-contract.md) for proposal and repo
    what it covers. Resolve ambiguous matches or incomplete reads before proceeding.
    Mark each line new, partial (only uncovered time), or skipped
    (already covered). Deduct each proposed line from the same daily budget, including
-   fill. Never round above uncovered time or capacity. Leave remainders under 15 minutes unused.
+   fill. Never round above uncovered time or capacity. Leave remainders under 15
+   minutes unused. Flag excess work and ask which entries to prioritize within the cap.
+   Show the start time and offset for each proposed entry. Ask if the time is unclear.
 6. Only when the user explicitly asks to fill the day, propose an allocation of their
    confirmed, unlogged work time, capped at the remaining daily capacity: 480 minutes
    minus existing logged and already-proposed worklogs. If the amount worked is
@@ -70,25 +72,15 @@ See the [worklog contract](references/worklog-contract.md) for proposal and repo
    revise the proposal and get fresh approval. If **Change UCSD Jira** is unavailable,
    stop and ask the user to enable it in Settings > Plugins. Never use raw API writes.
    For each approved line, call `jira.changes.prepare_add_worklog` with `issueKey`,
-   `timeSpent` (e.g. `30m`), the actual `started` timestamp with offset
+   `timeSpent` (e.g. `30m`), the approved `started` timestamp with offset
    (`YYYY-MM-DDTHH:mm:ss.SSS±HHmm`) and any approved comment. Show the preview and
    full values. Use `jira.changes.apply` with its exact `planId`, `previewHash` and
    `summary`. Require Harness approval for each change, even with full access.
    Immediately verify the entry with `jira.worklogs.list` before starting the next
    line. On failure or uncertainty, stop and reconcile. Never blindly retry
    `outcome_unknown`.
-8. Report verified daily totals and identify pending or uncertain lines separately.
-
-## Reporting format
-
-Every time summary and final report uses the same format:
-
-- One line per issue, always showing the key and the issue name together:
-  `KEY-123: <issue summary> - <minutes> min`.
-- A per-day total block for the date, listing each day's logged minutes before the
-  overall total.
-- When the summary spans multiple days, add a per-week table (issue, per-week minutes,
-  and the weekly grand total) in addition to the per-day blocks.
+8. Use the [reporting format](references/worklog-contract.md#reporting-format) for
+   every summary and final report. Identify pending or uncertain lines separately.
 
 ## Conventions
 
