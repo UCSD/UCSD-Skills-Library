@@ -1,8 +1,8 @@
-# ETTA shared worklog contract (ETTA-119)
+# Jira worklog contract
 
-ETTA and the Harness skills use Jira worklogs. Tempo mirrors those entries for
-coverage checks. In Harness, only the Jira plugin may write to Jira. Follow its
-bundled `ucsd-jira-changes` instructions for previews, approvals and recovery.
+Use this workflow to propose, approve and verify Jira worklogs. When Tempo
+mirrors Jira entries, use it to check coverage. Write only through the Jira
+plugin and require user approval for every change.
 
 ## Proposal record
 
@@ -21,21 +21,19 @@ Every proposed worklog carries:
 ## State machine
 
 1. **Read** the user's complete total across all issues for the local date from
-   current Tempo coverage or user confirmation. Page through `jira.worklogs.list`
-   per candidate issue to check the user's activity and time. Count mirrored logs
+   current Tempo coverage or user confirmation. Check every page of each candidate
+   issue's worklogs for the user's activity and time. Count mirrored logs
    once. Resolve missing data, overlaps and discrepancies before proposing.
 2. **Propose** only uncovered work, counting overlapping evidence once. Show the
    logged total and remaining room up front. All proposals together, including fill,
    must fit within `max(0, 480 - logged minutes)`. Never round above available
    time. Leave any remainder under 15 minutes unused.
-3. **Confirm**: the user approves, edits, or redirects each line. Catch-all
-   assignments for unmatched meetings are assigned in the proposal but never
-   auto-pushed; the user always confirms or redirects them.
+3. **Confirm** each line with the user. For unmatched meetings, ask them to
+   confirm the proposed catch-all issue or choose another issue.
 4. **Apply** only the explicitly approved batch after rechecking capacity and
-   duplicates. Reconfirm changes. Stop if **Change UCSD Jira** is unavailable.
-   Show each `jira.changes.prepare_add_worklog` preview with the exact start time,
-   duration and comment. Pass its unchanged `planId`, `previewHash` and `summary`
-   to `jira.changes.apply`. Full access never replaces Harness approval.
+   duplicates. Reconfirm changes. Stop if the plugin lacks write access.
+   Show each plugin preview with the issue, exact start time, duration and comment.
+   Apply only the unchanged preview with the user's approval, even with full access.
 5. **Report** verified totals after reading back applied entries. Stop on failure
    or uncertainty, list outstanding lines separately and reconcile before retrying.
 
@@ -55,9 +53,3 @@ issues actually worked on today, weighted by recent Tempo allocations (roughly t
 last 10 logged workdays); history suggests the split only, never the hours worked.
 No recent history: the user picks the issues and the split is even until confirmed.
 Never invent issues or add filler worklogs.
-
-## Consumers
-
-- ETTA app review page (reference implementation of the guardrails).
-- jira-worklogs skill (calendar + chat evidence -> proposal -> confirm -> apply).
-- ETTA-120 harness -> ETTA connector (consumes this contract once proven).
