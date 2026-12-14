@@ -7,9 +7,10 @@ allowed-tools: jira.issues.search, jira.issues.get, jira.worklogs.list, jira.tra
 
 # Jira Sprint Review
 
-Read-only review of an ending sprint with recommended dispositions for every unresolved
-issue. All Jira access goes through the Jira Harness plugin; if it is not enabled, ask the
-user to enable it and stop.
+Start with a read-only review of the ending sprint and recommend a next step for each
+unresolved issue. Apply only changes the user explicitly approves after previewing
+them in Harness. Use the Jira plugin for all access. If it is disabled, stop and
+ask the user to enable it.
 
 ## Flow
 

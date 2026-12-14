@@ -55,7 +55,9 @@ See the [worklog contract](references/worklog-contract.md) for proposal and repo
    Mark each line new, partial (only uncovered time), or skipped
    (already covered). Deduct each proposed line from the same daily budget, including
    fill. Never round above uncovered time or capacity. Leave remainders under 15
-   minutes unused. Flag excess work and ask which entries to prioritize within the cap.
+   minutes unused. This workflow caps proposals at 480 minutes including existing
+   logs, even for confirmed overtime. Show excess work separately as unlogged and
+   ask which entries to prioritize within the cap.
    Show the start time and offset for each proposed entry. Ask if the time is unclear.
 6. Only when the user explicitly asks to fill the day, propose an allocation of their
    confirmed, unlogged work time, capped at the remaining daily capacity: 480 minutes
