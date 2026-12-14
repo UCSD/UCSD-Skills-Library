@@ -20,7 +20,8 @@ Every proposed worklog carries:
 
 ## State machine
 
-1. **Read** the user's complete total across all issues for the local date from
+1. **Read** external sources only with explicit user approval. Establish the
+   user's complete total across all issues for the local date from
    current Tempo coverage or user confirmation. Check every page of each candidate
    issue's worklogs for the user's activity and time. Count mirrored logs
    once. Resolve missing data, overlaps and discrepancies before proposing.
@@ -33,9 +34,10 @@ Every proposed worklog carries:
 4. **Apply** only the explicitly approved batch after rechecking capacity and
    duplicates. Reconfirm changes. Stop if the plugin lacks write access.
    Show each plugin preview with the issue, exact start time, duration and comment.
-   Apply only the unchanged preview with the user's approval, even with full access.
-5. **Report** verified totals after reading back applied entries. Stop on failure
-   or uncertainty, list outstanding lines separately and reconcile before retrying.
+   Require the user's approval in Harness for each unchanged preview, even with full
+   access. Read back and verify each entry before applying the next. Stop on failure
+   or uncertainty and reconcile before retrying.
+5. **Report** verified totals and list outstanding lines separately.
 
 ## Reporting format
 
@@ -49,7 +51,7 @@ Triggered only when the user explicitly asks to fill the day. The fill amount is
 user's confirmed, unlogged work time, capped at the day's remaining room (480 - the
 date's complete logged and already-proposed minutes). A short logged day or past Tempo
 history is never evidence of additional hours worked. 15-minute increments across the
-issues actually worked on today, weighted by recent Tempo allocations (roughly the
+issues worked on during the requested date, weighted by recent Tempo allocations (roughly the
 last 10 logged workdays); history suggests the split only, never the hours worked.
 No recent history: the user picks the issues and the split is even until confirmed.
 Never invent issues or add filler worklogs.
