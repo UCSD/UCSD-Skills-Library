@@ -12,20 +12,24 @@ user to enable it and stop.
 
 ## Flow
 
-1. List the recently completed, active, and future sprints for the board and identify the
-   ending sprint (the most recently completed sprint when the next sprint has already
-   started). Treat Jira as the source of truth, but reconcile with the user - a project
-   lead may have already moved or closed issues.
+1. Ask for the ending sprint ID and next sprint if unclear. The plugin cannot list
+   board sprints. Use `jira.issues.search` with the confirmed sprint and page through
+   results. Reconcile moves and closures with the user before recommending changes.
 2. Group the ending sprint's issues: likely close, ask user, already closed, already moved.
 3. Present a compact table with issue key, name, status, and a recommendation for every
    unresolved issue: close it, update its status or scope, move it to the next sprint, or
    ask the user. Working rule: every in-progress issue should be closed or updated, never
    silently carried over.
-4. Apply confirmed changes through the Jira plugin's change flow (preview each change,
-   then apply after the user approves the batch - with full access, apply directly).
-   If the Change UCSD Jira capability is not enabled in the thread, stop and ask the
-   user to enable it in Settings > Plugins. Re-read each changed issue and report the
-   final state.
+4. Keep the review read-only until the user explicitly approves a batch. Leave sprint
+   moves and other unsupported changes as manual recommendations. If **Change UCSD Jira**
+   is unavailable, stop and ask the user to enable it in Settings > Plugins.
+5. Check `jira.transitions.list` or `jira.issues.edit_metadata` and preview each
+   supported change with `jira.changes.prepare_transition` or
+   `jira.changes.prepare_update_issue`. Show the summary and full changed values.
+   Use `jira.changes.apply` with that preview's exact `planId`, `previewHash` and
+   `summary`. Full access never replaces approval in Harness. Never use raw API writes.
+   Re-read each issue and report the final state. If the outcome is unclear, stop
+   and reconcile before retrying.
 
 ## Conventions
 

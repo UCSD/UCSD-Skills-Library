@@ -1,9 +1,8 @@
 # ETTA shared worklog contract (ETTA-119)
 
-One reviewed-push write path shared by the ETTA app and the harness jira-worklogs /
-jira-sprint-review skills. The write path is Jira's native worklog endpoint
-(`POST /rest/api/2/issue/KEY/worklog`); Tempo mirrors those worklogs and is the read
-source for coverage ("already logged") checks on both sides.
+ETTA and the Harness skills use Jira worklogs. Tempo mirrors those entries for
+coverage checks. In Harness, only the Jira plugin may write to Jira. Follow its
+bundled `ucsd-jira-changes` instructions for previews, approvals and recovery.
 
 ## Proposal record
 
@@ -21,19 +20,24 @@ Every proposed worklog carries:
 
 ## State machine
 
-1. **Read**: the user's complete logged total for the date across all issues, not
-   only candidate issues (per-candidate-issue reads via the Jira plugin exist to
-   detect duplicates on those issues). Nothing is proposed twice.
-2. **Propose**: the batch in the reporting format below, with the day's logged total
-   and remaining room (480 - the date's complete logged total) shown up front.
+1. **Read** the user's complete total across all issues for the local date from
+   current Tempo coverage or user confirmation. Page through `jira.worklogs.list`
+   per candidate issue to check the user's activity and time. Count mirrored logs
+   once. Resolve missing data, overlaps and discrepancies before proposing.
+2. **Propose** only uncovered work, counting overlapping evidence once. Show the
+   logged total and remaining room up front. All proposals together, including fill,
+   must fit within `max(0, 480 - logged minutes)`. Never round above available
+   time. Leave any remainder under 15 minutes unused.
 3. **Confirm**: the user approves, edits, or redirects each line. Catch-all
    assignments for unmatched meetings are assigned in the proposal but never
    auto-pushed; the user always confirms or redirects them.
-4. **Apply**: through the Jira plugin change flow - `prepare_add_worklog` preview,
-   then apply after confirmation. Threads with full access may apply directly after
-   the user approves the batch.
-5. **Report**: final per-day totals (and per-week table for multi-day summaries) in
-   the shared reporting format.
+4. **Apply** only the explicitly approved batch after rechecking capacity and
+   duplicates. Reconfirm changes. Stop if **Change UCSD Jira** is unavailable.
+   Show each `jira.changes.prepare_add_worklog` preview with the exact start time,
+   duration and comment. Pass its unchanged `planId`, `previewHash` and `summary`
+   to `jira.changes.apply`. Full access never replaces Harness approval.
+5. **Report** verified totals after reading back applied entries. Stop on failure
+   or uncertainty, list outstanding lines separately and reconcile before retrying.
 
 ## Reporting format
 

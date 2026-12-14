@@ -21,14 +21,12 @@ stop. Credentials are managed by the Harness.
 
 ## Daily flow
 
-1. Check existing worklogs for the date so nothing is logged twice.
-   Read the user's complete logged total for the date across all issues, not only
-   candidate issues, and treat that as a hard budget: never propose more than 480
-   minutes minus the date's total logged minutes. List worklogs per candidate issue
-   through the Jira plugin only to detect duplicates on specific issues. Mark each
-   proposal as new, partial (only the remaining minutes), or skipped (already
-   covered).
-2. Review the user's assigned and favorited issues as candidates for non-meeting work.
+1. Establish the user's complete total across all issues for the local date. Use a
+   current Tempo day report supplied by the user or ask them to confirm the complete
+   total. The Jira plugin lists worklogs by issue only. If the total is unknown or
+   inconsistent with Jira, pause until reconciled. Never add mirrored entries twice.
+   Show logged minutes and remaining capacity (480 minus logged, at least zero).
+2. Review assigned issues and any favorites the user supplies for non-meeting work.
    Validate any referenced issue and flag closed issues before proposing changes to it.
 3. Build the meeting batch from accepted calendar events only: map each meeting to a Jira
    issue via a `[KEY-123]` subject prefix or a `Time Tracking: KEY-123` body line; compute
@@ -43,9 +41,14 @@ stop. Credentials are managed by the Harness.
    meeting subject as the comment, and wait for the user to confirm or redirect to a
    different issue before pushing. The user should have the opportunity to add context
    based on their experience.
-5. Propose the meeting batch, then propose worklogs for remaining time from chat evidence,
-   grouped by topic and matched to issues. Never exceed 480 minutes (8 hours) unless the
-   user explicitly asks.
+5. Propose meetings first, then non-meeting work from chat. For every candidate,
+   page through `jira.worklogs.list` for its issue and match the connected user's
+   work on the local date by activity and time. Check across issues and proposed
+   lines for overlapping evidence. If only a total is available, confirm with the user
+   what it covers. Resolve ambiguous matches or incomplete reads before proceeding.
+   Mark each line new, partial (only uncovered time), or skipped
+   (already covered). Deduct each proposed line from the same daily budget, including
+   fill. Never round above uncovered time or capacity. Leave remainders under 15 minutes unused.
 6. Only when the user explicitly asks to fill the day, propose an allocation of their
    confirmed, unlogged work time, capped at the remaining daily capacity: 480 minutes
    minus existing logged and already-proposed worklogs. If the amount worked is
@@ -57,12 +60,17 @@ stop. Credentials are managed by the Harness.
    which issues they worked on and propose an even split of the confirmed time. Never
    invent issues or add filler worklogs to reach the target, and always wait for
    the user to confirm the distribution before pushing.
-7. After the user approves the batch, push through the Jira plugin's change flow:
-   prepare each worklog with the plugin's preview (prepare_add_worklog), then apply
-   after confirmation - with full access, apply directly without further prompts. If
-   the Change UCSD Jira capability is not enabled in the thread, stop and ask the
-   user to enable it in Settings > Plugins; never fall back to raw API writes. Report
-   the final total for the day in the reporting format.
+7. After explicit batch approval, recheck coverage and capacity. If anything changed,
+   revise the proposal and get fresh approval. If **Change UCSD Jira** is unavailable,
+   stop and ask the user to enable it in Settings > Plugins. Never use raw API writes.
+   For each approved line, call `jira.changes.prepare_add_worklog` with `issueKey`,
+   `timeSpent` (e.g. `30m`), the actual `started` timestamp with offset
+   (`YYYY-MM-DDTHH:mm:ss.SSS±HHmm`) and any approved comment. Show the preview and
+   full values. Use `jira.changes.apply` with its exact `planId`, `previewHash` and
+   `summary`. Require Harness approval for each change, even with full access.
+8. Verify each applied entry with `jira.worklogs.list`. On failure or uncertainty,
+   stop and reconcile before replanning. Never blindly retry `outcome_unknown`.
+   Report verified daily totals and identify pending or uncertain lines separately.
 
 ## Reporting format
 
