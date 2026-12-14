@@ -10,7 +10,7 @@ Use this workflow only when the user requests installation or an update on their
 
 ## Confirm the platform and permissions
 
-Support Apple silicon Macs running macOS 13 or later and Windows x64 with WebView2. Stop on other platforms. Explain that the [public pilot](https://github.com/bpollak/tritonai-dictation) is ad hoc signed and unnotarized on Mac and unsigned on Windows. Obtain the user's approval for the GitHub downloads and per-user installation before contacting GitHub or running the installer. Respect device policy and all security prompts. Never elevate privileges, bypass protections, change privacy settings or ask for credentials.
+Support Apple silicon Macs running macOS 13 or later and Windows x64 with WebView2. Stop on other platforms. Explain the [pilot signing status](https://github.com/bpollak/tritonai-dictation) before installation. The Mac app is signed with Developer ID and notarized by Apple. The Windows pilot is unsigned. If device policy blocks installation, stop and leave protections in place. Obtain the user's approval for the GitHub downloads and per-user installation before contacting GitHub or running the installer. Respect device policy and all security prompts. Never elevate privileges, bypass protections, change privacy settings or ask for credentials.
 
 Before updating, let the user finish recording and quit Dictation from the menu bar or system tray. Never force quit.
 
@@ -40,4 +40,13 @@ Run `powershell.exe -NoProfile -File scripts/install-windows.ps1 -Action Install
 
 Report the verified version and any rollback copy. If verification fails, describe the error and leave the user's files in place. Only report a successful launch if confirmed. Clean up only the temporary directory created for this request.
 
-For [first use](https://github.com/bpollak/tritonai-dictation#first-use), guide the user to enter their own TritonAI key directly in Dictation if prompted, never in chat. Choose **Check mic** and enable **Insert at the cursor in other apps**. The user grants microphone access and, on Mac, Accessibility access. Have them try the displayed shortcut in a blank document. They can close Harness and keep using Dictation.
+## Guide the user through setup
+
+Harness can close after installation. Let the user grant permissions and run the checks themselves. Keep keys out of chat.
+
+1. If Dictation says **Connected**, the saved connection is ready. If it says **Setup needed**, choose **Connect**. Use an existing campus connection or enter a personal [TritonAI Gateway key](https://tritonai.ucsd.edu/developer-apis/start.html#request-access) in Dictation.
+2. To type in other apps, open **Settings → Dictation** and turn on **Insert at the cursor in other apps**. Save any changes. On Mac, allow TritonAI Dictation in **System Settings → Privacy & Security → Accessibility**.
+3. Open **Settings → Setup & diagnostics → Choose a microphone or run checks**. Choose **Check mic** to see the microphone level. Allow microphone access if prompted. To try insertion without recording, choose **Test insertion**, click a blank field in another app and press the displayed shortcut within 30 seconds. Return to Dictation and choose **Done** to resume dictation.
+4. Click where you want to type and leave the text unselected. Hold the shortcut shown in Dictation (Right Option on Mac or F8 on Windows by default), speak and release. To review text in Dictation instead, choose **Dictate here**.
+
+For future updates, open **Settings → About & updates → Check for updates**. Save your work before choosing **Download and Install**. See the [Dictation guide](https://tritonai.ucsd.edu/use-cases/tritonai-dictation.html) for help.
