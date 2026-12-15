@@ -1,0 +1,65 @@
+#!/bin/sh
+# Aggregate only. No arguments, file inventories, network access or state changes.
+set -u
+export LC_ALL=C
+[ "$(/usr/bin/uname -s)" = Darwin ] || exit 2
+printf 'macOS %s\n' "$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)"
+/usr/sbin/sysctl -n hw.memsize 2>/dev/null | /usr/bin/awk '/^[0-9]+$/ {printf "RAM_GiB=%.1f\n",$1/1073741824}'
+volume=/System/Volumes/Data
+[ -d "$volume" ] || volume=/
+/bin/df -k "$volume" 2>/dev/null | /usr/bin/awk 'NR==2 && $2>0 && $4~/^[0-9]+$/ {printf "free_GiB=%.1f free_pct=%.1f\n",$4/1048576,100*$4/$2}'
+
+snapshot() {
+  /usr/bin/vm_stat 2>/dev/null | /usr/bin/awk '
+    /page size of/ {size=$8+0}
+    /^Swapins:/ {i=$2+0; a=1}
+    /^Swapouts:/ {o=$2+0; b=1}
+    /^Compressions:/ {c=$2+0; d=1}
+    END {if (a && b && d && size>0) printf "%.0f %.0f %.0f %.0f\n",size,i,o,c}'
+}
+prev=$(snapshot)
+for sample in 1 2 3; do
+  printf 'sample=%d\n' "$sample"
+  # Ignore the first top report, which lacks a comparable CPU interval.
+  /usr/bin/top -l 2 -s 2 -stats pid,cpu,mem,cmprs,command 2>/dev/null | /usr/bin/awk '
+    function mib(s, u) {
+      if (s !~ /^[0-9.]+[BKMG][+-]?$/) return -1
+      u=s; gsub(/[0-9.+-]/,"",u)
+      return (s+0)*1024^(index("BKMG",u)-3)
+    }
+    function group(n) {
+      if(n ~ /^(Google Chrome|Safari|Firefox|firefox|Microsoft Edge|Brave Browser|Comet)/) return "browser"
+      if(n ~ /^(mediaanalysisd|photoanalysisd)$/) return "media_analysis"
+      if(n ~ /^(mds|mds_stores|mdworker|mdworker_shared|corespotlightd)$/) return "indexing"
+      if(n ~ /^(bird|cloudd|fileproviderd|OneDrive|Dropbox|Google Drive)/) return "sync"
+      if(n ~ /^(zoom.us|ZoomCefHelper|MSTeams|Microsoft Teams|Webex)/) return "meetings"
+      if(n ~ /^(ChatGPT|Codex|TritonAI Harness|Claude)/) return "AI_apps"
+      if(n=="WindowServer") return "display"
+      if(n ~ /^(softwareupdated|installd|storedownloadd)$/) return "updates"
+      return ""
+    }
+    /^Processes:/ {report++}
+    report==2 && /^CPU usage:/ && $7 ~ /^[0-9.]+%$/ {printf "cpu_busy_pct=%.1f\n",100-($7+0)}
+    report==2 && $1~/^[0-9]+$/ && $2~/^[0-9.]+$/ {
+      name=$5; for(j=6;j<=NF;j++) name=name " " $j
+      k=group(name); if (!length(k)) next
+      cpu[k]+=$2; m=mib($3); c=mib($4)
+      if (m<0 || c<0) bad[k]=1
+      else {mem[k]+=m; compressed[k]+=c}
+    }
+    END {for (k in cpu) if(cpu[k]>=10 || mem[k]>=768) {
+      printf "%s cpu_one_core_pct=%.1f",k,cpu[k]
+      if(!bad[k]) printf " footprint_MiB=%.0f compressed_MiB=%.0f",mem[k],compressed[k]
+      print ""
+    }}'
+  /usr/sbin/sysctl -n kern.memorystatus_vm_pressure_level 2>/dev/null | /usr/bin/awk '
+    $1==1 {print "pressure=normal"} $1==2 {print "pressure=elevated"} $1==4 {print "pressure=critical"}'
+  now=$(snapshot)
+  /usr/bin/awk -v a="$prev" -v b="$now" 'BEGIN{
+    if(split(a,x)!=4 || split(b,y)!=4 || x[1]!=y[1]) exit
+    for(j=2;j<=4;j++) if (y[j]<x[j]) exit
+    s=x[1]/1048576
+    printf "swap_in_MiB=%.1f swap_out_MiB=%.1f compressed_pages_MiB=%.1f\n",s*(y[2]-x[2]),s*(y[3]-x[3]),s*(y[4]-x[4])
+  }'
+  prev=$now
+done
