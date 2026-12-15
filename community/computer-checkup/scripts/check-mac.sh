@@ -41,7 +41,7 @@ for sample in 1 2 3; do
     }
     /^Processes:/ {report++}
     report==2 && /^CPU usage:/ && $7 ~ /^[0-9.]+%$/ {printf "cpu_busy_pct=%.1f\n",100-($7+0)}
-    report==2 && $1~/^[0-9]+$/ && $2~/^[0-9.]+$/ {
+    report==2 && $1~/^[0-9]+[*-]?$/ && $2~/^[0-9.]+$/ {
       name=$5; for(j=6;j<=NF;j++) name=name " " $j
       k=group(name); if (!length(k)) next
       cpu[k]+=$2; m=mib($3); c=mib($4)
