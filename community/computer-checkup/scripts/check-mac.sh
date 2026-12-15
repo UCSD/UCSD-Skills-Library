@@ -12,14 +12,15 @@ volume=/System/Volumes/Data
 snapshot() {
   /usr/bin/vm_stat 2>/dev/null | /usr/bin/awk '
     /page size of/ {size=$8+0}
-    /^Swapins:/ {i=$2+0; a=1}
-    /^Swapouts:/ {o=$2+0; b=1}
-    /^Compressions:/ {c=$2+0; d=1}
+    /^Swapins:/ && $2 ~ /^[0-9]+[.]?$/ {i=$2+0; a=1}
+    /^Swapouts:/ && $2 ~ /^[0-9]+[.]?$/ {o=$2+0; b=1}
+    /^Compressions:/ && $2 ~ /^[0-9]+[.]?$/ {c=$2+0; d=1}
     END {if (a && b && d && size>0) printf "%.0f %.0f %.0f %.0f\n",size,i,o,c}'
 }
 prev=$(snapshot)
 for sample in 1 2 3; do
   printf 'sample=%d\n' "$sample"
+  start=$(/bin/date +%s)
   # Ignore the first top report, which lacks a comparable CPU interval.
   /usr/bin/top -l 2 -s 2 -stats pid,cpu,mem,cmprs,command 2>/dev/null | /usr/bin/awk '
     function mib(s, u) {
@@ -54,7 +55,11 @@ for sample in 1 2 3; do
     }}'
   /usr/sbin/sysctl -n kern.memorystatus_vm_pressure_level 2>/dev/null | /usr/bin/awk '
     $1==1 {print "pressure=normal"} $1==2 {print "pressure=elevated"} $1==4 {print "pressure=critical"}'
+  # Restricted hosts can deny top immediately. Preserve the sampling interval.
+  elapsed=$(( $(/bin/date +%s) - start ))
+  if [ "$elapsed" -lt 2 ]; then /bin/sleep 2; fi
   now=$(snapshot)
+  printf 'interval_seconds=%d\n' "$(( $(/bin/date +%s) - start ))"
   /usr/bin/awk -v a="$prev" -v b="$now" 'BEGIN{
     if(split(a,x)!=4 || split(b,y)!=4 || x[1]!=y[1]) exit
     for(j=2;j<=4;j++) if (y[j]<x[j]) exit
