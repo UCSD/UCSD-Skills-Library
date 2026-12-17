@@ -2,7 +2,7 @@
 
 Public, reusable agent skills for UC San Diego and TritonAI workflows.
 
-Created and maintained by David Balderston for UC San Diego.
+Created and maintained by [David Balderston](https://github.com/dbalders) at UC San Diego as part of [TritonAI Harness](https://github.com/dbalders/TritonAI-Harness).
 
 An agent skill is a folder of instructions, references, scripts, and assets that an AI coding agent can load when a task matches the skill's trigger description.
 
