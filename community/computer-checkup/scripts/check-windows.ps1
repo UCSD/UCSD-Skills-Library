@@ -1,4 +1,4 @@
-# Local read-only counters. Never print raw process names, command lines or errors.
+# Local read-only counters. Only thresholded contributor names are printed; no command lines, paths or errors.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 function Read-LocalMetric {
@@ -94,18 +94,37 @@ foreach ($sample in 1..3) {
     }
     $rows = Read-LocalMetric 'Win32_PerfFormattedData_PerfProc_Process' @('Name','PercentProcessorTime','WorkingSetPrivate')
     $totals = @{}
+    $processes = @{}
     foreach ($row in $rows) {
-        $group = Get-CheckupGroup $row.Name
-        if (!$group -or $null -eq $row.PercentProcessorTime -or $null -eq $row.WorkingSetPrivate) { continue }
+        $name = (([string]$row.Name -replace '#[0-9]+$','') -replace '[\t\r\n"]',' ').Trim()
+        if (!$name -or $name -eq '_Total' -or $name -eq 'Idle') { continue }
+        if ($null -eq $row.PercentProcessorTime -or $null -eq $row.WorkingSetPrivate) { continue }
+        $cpuValue = [double]$row.PercentProcessorTime
+        $bytesValue = [double]$row.WorkingSetPrivate
+        if (!$processes.ContainsKey($name)) { $processes[$name] = @{Cpu=0.0; Bytes=0.0} }
+        $processes[$name].Cpu += $cpuValue
+        $processes[$name].Bytes += $bytesValue
+        $group = Get-CheckupGroup $name
+        if (!$group) { continue }
         if (!$totals.ContainsKey($group)) { $totals[$group] = @{Cpu=0.0; Bytes=0.0} }
-        $totals[$group].Cpu += $row.PercentProcessorTime
-        $totals[$group].Bytes += $row.WorkingSetPrivate
+        $totals[$group].Cpu += $cpuValue
+        $totals[$group].Bytes += $bytesValue
     }
     foreach ($group in $totals.Keys) {
         $item = $totals[$group]
         if ($item.Cpu -ge 10 -or $item.Bytes -ge 768MB) {
-            '{0} cpu_one_core_pct={1} private_MiB={2}' -f $group,$item.Cpu,[math]::Round($item.Bytes / 1MB)
+            '{0} cpu_one_core_pct={1} private_MiB={2}' -f $group,[math]::Round($item.Cpu,1),[math]::Round($item.Bytes / 1MB)
         }
+    }
+    $shown = @{}
+    $topCpu = @($processes.GetEnumerator() | Where-Object { $_.Value.Cpu -ge 10 } | Sort-Object { $_.Value.Cpu } -Descending | Select-Object -First 5)
+    foreach ($entry in $topCpu) {
+        $shown[$entry.Key] = $true
+        'process name="{0}" cpu_one_core_pct={1} private_MiB={2}' -f $entry.Key,[math]::Round($entry.Value.Cpu,1),[math]::Round($entry.Value.Bytes / 1MB)
+    }
+    $topMem = @($processes.GetEnumerator() | Where-Object { -not $shown.ContainsKey($_.Key) -and $_.Value.Bytes -ge 768MB } | Sort-Object { $_.Value.Bytes } -Descending | Select-Object -First 5)
+    foreach ($entry in $topMem) {
+        'process name="{0}" cpu_one_core_pct={1} private_MiB={2}' -f $entry.Key,[math]::Round($entry.Value.Cpu,1),[math]::Round($entry.Value.Bytes / 1MB)
     }
 }
 'samples=3'
