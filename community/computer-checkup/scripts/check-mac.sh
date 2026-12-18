@@ -42,11 +42,19 @@ for sample in 1 2 3; do
   printf 'sample=%d\n' "$sample"
   start=$(/bin/date +%s)
   # Ignore the first top report, which lacks a comparable CPU interval.
-  top_out=$(/usr/bin/top -l 2 -s 2 -stats pid,cpu,mem,cmprs,command 2>/dev/null | /usr/bin/awk '
+  top_out=$(
+    {
+      /usr/bin/top -l 2 -s 2 -stats pid,cpu,mem,cmprs,command 2>/dev/null
+      printf '__NAMES__\n'
+      /bin/ps -axo pid=,comm= 2>/dev/null
+    } | /usr/bin/awk '
     function mib(s, u) {
       if (s !~ /^[0-9.]+[BKMG][+-]?$/) return -1
       u=s; gsub(/[0-9.+-]/,"",u)
       return (s+0)*1024^(index("BKMG",u)-3)
+    }
+    function clean(s) {
+      gsub(/[\t\r\n"|]/," ",s); gsub(/  +/," ",s); sub(/^ +/,"",s); sub(/ +$/,"",s); return s
     }
     function group(n) {
       if(n ~ /^(Google Chrome|Safari|Firefox|firefox|Microsoft Edge|Brave Browser|Comet)/) return "browser"
@@ -59,6 +67,14 @@ for sample in 1 2 3; do
       if(n ~ /^(softwareupdated|installd|storedownloadd)$/) return "updates"
       return ""
     }
+    /^__NAMES__$/ {in_ps=1; next}
+    in_ps {
+      if ($1 ~ /^[0-9]+$/) {
+        pid=$1; $1=""; sub(/^ +/,"")
+        n=split($0,a,"/"); fullname[pid]=clean(a[n])
+      }
+      next
+    }
     /^Processes:/ {report++}
     report==2 && /CPU usage:/ {
       for (j=1;j<NF;j++) if ($j ~ /^[0-9.]+%$/ && $(j+1) ~ /^idle[,]?$/) {
@@ -69,16 +85,51 @@ for sample in 1 2 3; do
     }
     report==2 && $1~/^[0-9]+[*-]?$/ && $2~/^[0-9.]+$/ {
       name=$5; for(j=6;j<=NF;j++) name=name " " $j
+      name=clean(name)
+      if (name=="top") next
+      pid=$1; sub(/\*$/,"",pid); sub(/-$/,"",pid)
+      m=mib($3); c=mib($4)
+      pi_cpu[pid]=$2; pi_mem[pid]=m; pi_trunc[pid]=name; pids[++np]=pid
       k=group(name); if (!length(k)) next
-      cpu[k]+=$2; m=mib($3); c=mib($4)
+      cpu[k]+=$2
       if (m<0 || c<0) bad[k]=1
       else {mem[k]+=m; compressed[k]+=c}
     }
-    END {for (k in cpu) if(cpu[k]>=10 || mem[k]>=768) {
-      printf "%s cpu_one_core_pct=%.1f",k,cpu[k]
-      if(!bad[k]) printf " footprint_MiB=%.0f compressed_MiB=%.0f",mem[k],compressed[k]
-      print ""
-    }}'
+    END {
+      for (k in cpu) if(cpu[k]>=10 || mem[k]>=768) {
+        printf "%s cpu_one_core_pct=%.1f",k,cpu[k]
+        if(!bad[k]) printf " footprint_MiB=%.0f compressed_MiB=%.0f",mem[k],compressed[k]
+        print ""
+      }
+      for (idx=1; idx<=np; idx++) {
+        pid=pids[idx]
+        name=fullname[pid]; if (!length(name)) name=pi_trunc[pid]
+        name=clean(name)
+        if (!length(name) || name=="top") continue
+        if (!(name in nidx)) { nidx[name]=++nn; nname[nn]=name }
+        i=nidx[name]; ncpu[i]+=pi_cpu[pid]
+        if (pi_mem[pid]>=0) nmem[i]+=pi_mem[pid]; else nbad[i]=1
+      }
+      for (rank=1; rank<=5; rank++) {
+        best=0; bestv=-1
+        for (i=1;i<=nn;i++) if (!shown[i] && ncpu[i]>=10) {
+          if (!best || ncpu[i]>bestv) { best=i; bestv=ncpu[i] }
+        }
+        if (!best) break
+        shown[best]=1
+        if (nbad[best]) printf "process name=\"%s\" cpu_one_core_pct=%.1f footprint_MiB=unknown\n",nname[best],ncpu[best]
+        else printf "process name=\"%s\" cpu_one_core_pct=%.1f footprint_MiB=%.0f\n",nname[best],ncpu[best],nmem[best]
+      }
+      for (rank=1; rank<=5; rank++) {
+        best=0; bestv=-1
+        for (i=1;i<=nn;i++) if (!shown[i] && !nbad[i] && nmem[i]>=768) {
+          if (!best || nmem[i]>bestv) { best=i; bestv=nmem[i] }
+        }
+        if (!best) break
+        shown[best]=1
+        printf "process name=\"%s\" cpu_one_core_pct=%.1f footprint_MiB=%.0f\n",nname[best],ncpu[best],nmem[best]
+      }
+    }'
   )
   [ -n "$top_out" ] && printf '%s\n' "$top_out"
   cpu=$(printf '%s\n' "$top_out" | /usr/bin/awk -F= '/^cpu_busy_pct=/ {print $2; exit}')
