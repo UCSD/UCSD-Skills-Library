@@ -1,6 +1,6 @@
 ---
 name: ucsd-accessibility-compliance
-description: Use for UC San Diego digital accessibility work across websites, web apps, Campus CMS or Simple Sites pages, LMS content, forms, documents, PDFs, presentations, email campaigns, social posts, images, graphics, audio, and video. Helps implement, audit, or remediate content against official UCSD accessibility guidance, UCSD Digital Accessibility Standards, WCAG 2.1 AA expectations, ADA Title II and UC policy context, keyboard and screen-reader usability, semantic HTML, forms, contrast, alt text, captions, transcripts, accessible documents, and practical manual review steps. Trigger on /ucsd-accessibility, accessibility review, a11y, WCAG, ADA Title II, Siteimprove, screen reader, keyboard access, alt text, captions, transcripts, PDF remediation, or "is this accessible at UCSD".
+description: Build, audit, or fix UC San Diego digital content for accessibility under WCAG 2.1 AA. Use for a11y reviews of sites, apps, documents, PDFs, slides, email, or media, and for alt text or captions.
 ---
 
 # UCSD Accessibility Compliance

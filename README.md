@@ -94,11 +94,11 @@ Every `SKILL.md` starts with YAML frontmatter:
 ```yaml
 ---
 name: example-skill
-description: Use when an agent should do a specific workflow. Trigger on concrete user intents, keywords, file types, or slash commands.
+description: Use when an agent should do a specific workflow. Trigger on concrete user intents, keywords, or file types.
 ---
 ```
 
-The frontmatter `description` should explain when the skill should be used. Keep it concrete so agents do not load the skill for unrelated work.
+The frontmatter `description` should act as a concise trigger rule (roughly 150–215 characters) explaining when the skill should be used—not a policy dump or slash-command-only wrapper—so agents route accurately and can combine skills in one prompt without loading unrelated work.
 
 Keep frontmatter minimal. Public TritonAI skills require `name:` and `description:`; `allowed-tools:` is optional. Community skills must also include a `maintainer:` field naming the contributor, team, or organization responsible for the skill.
 
