@@ -21,6 +21,6 @@ TritonAI is UC San Diego's campus AI program. It provides TritonGPT, AI training
 | TritonAI Harness | Interactive agent workspace: [overview](https://tritonai.ucsd.edu/developer-apis/harness.html) and [setup notes](https://docs.tritonai.ucsd.edu/services/tritonai-harness). |
 | Developer API / LLM Gateway | Model access for applications and clients: [developer docs](https://docs.tritonai.ucsd.edu/llm-api), [model explorer](https://docs.tritonai.ucsd.edu/models), and [dashboard](https://tritonai-api.ucsd.edu/ui). |
 | n8n | Campus workflow automation: [development](https://n8n-dev.tritonai.ucsd.edu/), [production](https://n8n.tritonai.ucsd.edu/), and [workflow documentation](https://docs.tritonai.ucsd.edu/n8n). Confirm the intended environment before making changes. |
-| Tool connections | Built-in Harness plugins under **Settings → Plugins** (Microsoft 365, Google Workspace, Jira, GitHub, Kuali Build, Lucid, n8n, Tableau, UCSD Assistant) and [MCP setup guides](https://docs.tritonai.ucsd.edu/mcp) for external AI clients. |
+| Tool connections | Built-in Harness plugins under **Settings → Plugins** (availability varies by release channel; e.g. Microsoft 365, Google Workspace, Jira, GitHub, Kuali Build, Lucid, n8n, UCSD Assistant, and Tableau in Nightly) and [MCP setup guides](https://docs.tritonai.ucsd.edu/mcp) for external AI clients. |
 
 Use a relevant specialized skill when a task requires its workflow; this skill supplies shared orientation and links. Service access and permissions depend on the user's account and the specific environment.
