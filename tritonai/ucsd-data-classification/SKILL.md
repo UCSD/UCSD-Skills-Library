@@ -1,6 +1,6 @@
 ---
 name: ucsd-data-classification
-description: Classify UC San Diego data under UC IS-3 (P1–P4) and apply required controls. Use when work stores, sends, or logs student, personnel, health, payment, or personal data, or asks where data may live.
+description: Classify UC San Diego data under UC IS-3 (P1–P4) and apply required controls. Use when storing, sending, or logging student, personnel, health, payment, personal data, or credentials/secrets, or asking where data may live.
 ---
 
 # UCSD Data Classification & Handling
