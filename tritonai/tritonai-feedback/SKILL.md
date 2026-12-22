@@ -1,13 +1,13 @@
 ---
 name: tritonai-feedback
-description: Gather diagnostics for TritonAI feedback, bug reports, support requests, improvement ideas, or agent-experience notes, then prepare a GitHub issue for users with a GitHub account or an email for users without one. Trigger on /tritonai, /feedback, /feed-back, /feed back, TritonAI feedback, email TritonAI, report this to TritonAI, or send this to tritonai@ucsd.edu.
+description: Report a TritonAI bug, support request, or idea to the TritonAI team with safe diagnostics. Use when the user runs /feedback or asks to send feedback to TritonAI.
 ---
 
 # TritonAI Feedback
 
 Turn the user's feedback into an actionable report backed by diagnostics the agent can gather. Prefer a GitHub issue when the user has a GitHub account. Use email to `tritonai@ucsd.edu` only when the user has no GitHub account, unless they explicitly request email.
 
-In Harness Codex threads, a leading `/feedback` is currently intercepted by native provider feedback before this skill receives it. Use `/tritonai` or `$tritonai-feedback` to invoke this workflow there. Do not submit native provider feedback as a substitute for a TritonAI report.
+In TritonAI Harness, `/feedback` routes directly to `$tritonai-feedback` (native provider feedback uses `/openai-feedback`). Do not submit native provider feedback as a substitute for a TritonAI report.
 
 ## Gather the Report
 
