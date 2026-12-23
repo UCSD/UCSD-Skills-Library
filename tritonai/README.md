@@ -24,7 +24,7 @@ Do not add per-skill `README.md`, installation guides, quick references, changel
 
 ## Retired Skills
 
-- `ucsd-memory` and `ucsd-memory-create`: Superseded by TritonAI Harness's built-in **Memory** feature (**Settings → Memory**), which manages its own vault automatically. Before deleting older local skill copies (`~/.agents/skills/` or `~/.agents/ucsd/skills/`), disable or remove any legacy scheduled sync/cleanup jobs that still write to `~/.agents/ucsd/data/memory`:
+- `ucsd-memory` and `ucsd-memory-create`: Superseded by TritonAI Harness's built-in **Memory** feature (**Settings → Memory**), which manages its own vault automatically. Before deleting older local skill copies (`~/.agents/skills/`, `~/.agents/ucsd/skills/`, or repository-local `<repo>/.agents/skills/`), disable or remove any legacy scheduled sync/cleanup jobs that still write to `~/.agents/ucsd/data/memory` (or `%USERPROFILE%\.agents\ucsd\data\memory` on Windows):
   - **TritonAI Harness:** Disable or delete any scheduled memory automations in Harness.
   - **macOS LaunchAgents:**
     ```sh
