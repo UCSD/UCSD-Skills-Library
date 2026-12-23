@@ -32,7 +32,7 @@ Removing these skills from the catalog leaves installed copies, scheduled jobs a
 2. Find your old vault. The default is `~/.agents/ucsd/data/memory` on macOS and Linux or `%USERPROFILE%\.agents\ucsd\data\memory` on Windows. If you chose a custom location, use the `root` recorded in that vault's `.memory/config.json` for all steps below.
 3. Harness does not import the old vault automatically. Review the Markdown notes you want to keep for private details. Copy them into `Notes/` in the folder you opened, keeping the originals intact. If OneDrive sync is on, it includes `Notes/`.
 4. Start a fresh Codex chat in that environment. Ask about a known fact and verify the answer cites the copy in `Notes/`. Keep the old setup until this works. Removing an old skill or chat does not erase copies in existing summaries or synced files.
-5. Check the target of each scheduled job. Stop only the legacy jobs that write to your old vault. Use the commands below only for jobs you installed under those names.
+5. Check the target of each scheduled job. Stop only the legacy jobs that write to your old vault. Use the commands below only for jobs you installed under those names. Let any active writes finish first.
 
    - **Harness automations** — Disable the legacy daily sync and weekly cleanup jobs for that vault.
    - **macOS LaunchAgents**
@@ -44,9 +44,15 @@ Removing these skills from the catalog leaves installed copies, scheduled jobs a
      ```
    - **Windows Task Scheduler (PowerShell)**
      ```powershell
-     Unregister-ScheduledTask -TaskName 'TritonAI Memory Daily' -Confirm:$false
-     Unregister-ScheduledTask -TaskName 'TritonAI Memory Weekly' -Confirm:$false
+     foreach ($name in 'TritonAI Memory Daily', 'TritonAI Memory Weekly') {
+         $task = Get-ScheduledTask -TaskPath '\' -TaskName $name -ErrorAction SilentlyContinue
+         if ($task) {
+             $task | Disable-ScheduledTask -ErrorAction Stop | Out-Null
+             $task | Stop-ScheduledTask -ErrorAction Stop
+             $task | Unregister-ScheduledTask -Confirm:$false
+         }
+     }
      ```
-   - **Linux (`crontab -e` or systemd user timers)** — Remove cron entries or disable user timers that run `.memory/prompts/daily-sync.md` or `.memory/prompts/weekly-cleanup.md` under your configured vault root, including custom locations.
+   - **Linux (`crontab -e` or systemd user timers)** — Remove cron entries or stop and disable systemd user timers that run `.memory/prompts/daily-sync.md` or `.memory/prompts/weekly-cleanup.md` under your configured vault root, including custom locations. For each matching timer, run `systemctl --user disable --now <name>.timer` with its actual unit name.
 
-6. Remove only `ucsd-memory` and `ucsd-memory-create` through **Settings → Skills** or from their installation folders. Check the Codex home's `skills/` directory, `~/.agents/skills/`, `~/.agents/ucsd/skills/` and repository-local `.agents/skills/`. Leave Harness's generated `tritonai-memory-*` skills in place.
+6. Verify that no legacy job is still running. Check the old vault for any notes that changed during migration and copy any updates you want to keep. Remove only `ucsd-memory` and `ucsd-memory-create` through **Settings → Skills** or from their installation folders. Check the Codex home's `skills/` directory, `~/.agents/skills/`, `~/.agents/ucsd/skills/` and repository-local `.agents/skills/`. Leave Harness's generated `tritonai-memory-*` skills in place.
