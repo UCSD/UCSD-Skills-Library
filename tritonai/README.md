@@ -26,7 +26,7 @@ Do not add per-skill `README.md`, installation guides, quick references, changel
 
 ### Moving from `ucsd-memory` and `ucsd-memory-create`
 
-Removing these skills from the catalog leaves installed copies, scheduled jobs and notes in place. When enabled, built-in Memory lets Codex use notes from the current Harness environment. If you use another client or keep Memory off, you can keep your existing installation. The retired skills no longer receive updates.
+Removing these skills from the catalog leaves installed copies, scheduled jobs and notes in place. When enabled, built-in Memory lets Codex use notes from the current Harness environment. You can keep the old skills for use in other clients. Turning off Harness Memory does not switch Codex back to the old vault. The retired skills no longer receive updates.
 
 1. In Harness, open **Settings → Maintenance → Memory**. Check that Memory is on for the intended environment. Under **Manage environments**, choose **Open folder**.
 2. Find your old vault. The default is `~/.agents/ucsd/data/memory` on macOS and Linux or `%USERPROFILE%\.agents\ucsd\data\memory` on Windows. If you chose a custom location, use the `root` recorded in that vault's `.memory/config.json` for all steps below.
