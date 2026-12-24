@@ -83,7 +83,7 @@ Stop and route to a human — the **Unit Information Security Lead**, the
 **Institutional Information Proprietor**, or the campus **Information Security Office** —
 rather than guess, when:
 
-- Data is **P4** or otherwise regulated (HIPAA, PCI, FERPA, ITAR/EAR, GLBA). These carry legal obligations beyond code. (Ordinary application API keys or service credentials kept in an approved secret store still require P4 secret-handling controls, but do not by themselves require escalating an otherwise P1–P2 app.)
+- Data is **P4** or otherwise regulated (HIPAA, PCI, FERPA, ITAR/EAR, GLBA). These carry legal obligations beyond code.
 - Classification is **ambiguous**, or low-risk fields **combine** into something more sensitive.
 - The design needs an **exception** to a control — IS-3 requires CISO approval and compensating controls for P3+/P4 (§2.2).
 - **Export-controlled** (EAR/ITAR) data is involved — requires the Export Control Office.
