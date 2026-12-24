@@ -1,6 +1,6 @@
 ---
 name: tritonai-autoreview
-description: Use for TritonAI Harness or UCSD AI Tools code-review closeout before commit, pull request update, merge, release, or ship. Trigger when the user says use tritonai-autoreview, run TritonAI autoreview, autoreview this, auto review, Codex review, second-model review, review this branch, review this PR, review this commit, before merge, before ship, closeout review, run tests plus review, or fix accepted review findings.
+description: Review a TritonAI Harness or UCSD AI Tools code change before commit, PR, merge, or release, then verify and fix accepted findings. Use when asked for TritonAI autoreview or closeout review on that work.
 ---
 
 # TritonAI Autoreview
@@ -10,10 +10,6 @@ Use this skill to run a structured review closeout for TritonAI Harness and UCSD
 This is code-review support, not an approval bypass. Human maintainers still own merge, release, and policy decisions.
 
 For user-visible UI, CLI, API, installer, or generated-artifact behavior, pair autoreview with source-blind behavior validation. A clean source review is not proof that the running product works from the user's perspective.
-
-## Use Targets
-
-Keep trigger phrases in the frontmatter `description`; that is what agents see before loading this file. Important triggers are `use tritonai-autoreview`, `run TritonAI autoreview`, `autoreview this`, `Codex review`, `second-model review`, `review this branch`, `review this PR`, `review this commit`, `before merge`, `before ship`, and `run tests plus review`.
 
 ## Workflow
 

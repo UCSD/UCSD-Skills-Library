@@ -65,18 +65,18 @@ Every `SKILL.md` must start with YAML frontmatter:
 ```yaml
 ---
 name: example-skill
-description: Use when an agent should do a specific workflow. Trigger on concrete user intents, keywords, file types, or slash commands.
+description: Use when an agent should do a specific workflow. Trigger on concrete user intents, keywords, or file types.
 ---
 ```
 
-The `description` is used by agents to decide when to load the skill. Include the concrete trigger contexts there, not in a separate "when to use" section that only appears after the skill is already loaded. Be specific and avoid broad wording that overlaps unrelated skills.
+The `description` is used by agents to decide when to load the skill. Keep it concise (roughly 150–215 characters) and treat it as a trigger/routing rule—not a mini-prompt or policy dump, and not in a separate "when to use" section that only appears after the skill is already loaded. Prefer natural-language trigger intents over slash-command-only hints so skills stay composable across multi-skill prompts. Be specific and avoid broad wording that overlaps unrelated skills.
 
 Community skills must also include a maintainer:
 
 ```yaml
 ---
 name: example-skill
-description: Use when an agent should do a specific workflow. Trigger on concrete user intents, keywords, file types, or slash commands.
+description: Use when an agent should do a specific workflow. Trigger on concrete user intents, keywords, or file types.
 maintainer: Contributor Name
 ---
 ```

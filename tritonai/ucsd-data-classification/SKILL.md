@@ -1,6 +1,6 @@
 ---
 name: ucsd-data-classification
-description: Use when building or reviewing a UC San Diego application, automation, script, database, API, or data pipeline that stores, transmits, logs, or displays data — to classify that data under UC's IS-3 Protection Levels (P1–P4) and apply the handling controls each level requires. Trigger when defining data models or database schemas, choosing where to store data, writing logging, building forms or endpoints that collect personal/financial/health/student data, or whenever fields like SSN, credit card, PHI, FERPA student records, passwords, API keys, or other PII appear. Also /ucsd-data-classification, "classify this data", "what protection level", "can I store this", "is this allowed at UCSD".
+description: Classify UC San Diego data under UC IS-3 (P1–P4) and apply required controls. Use when storing, sending, or logging student, personnel, health, payment, personal data, or credentials/secrets, or asking where data may live.
 ---
 
 # UCSD Data Classification & Handling

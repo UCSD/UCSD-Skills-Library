@@ -1,6 +1,6 @@
 ---
 name: tritonai-harness-config
-description: Investigate and explain the live TritonAI Harness environment using sanitized runtime and source evidence. Use for Harness config files, CODEX_HOME or TRITONAI_HOME, permissions or sandbox modes, models and providers, skills, logs, installation paths, or comparisons with personal Codex or Codex Desktop. Also use for explicit T3 Code or t3code configuration/runtime questions, Harness-versus-T3 Code comparisons, or questions about a t3code identifier in a Harness diagnostic; not unrelated source-code mentions.
+description: Explain how this TritonAI Harness install is configured from live evidence. Use for CODEX_HOME, settings, permissions, models, skills, or log paths, or how Harness differs from Codex or T3 Code.
 ---
 
 # TritonAI Harness Configuration

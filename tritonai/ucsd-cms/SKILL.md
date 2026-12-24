@@ -1,6 +1,6 @@
 ---
 name: ucsd-cms
-description: Use when authoring, editing, publishing, or reviewing content on a UC San Diego website running on Hannon Hill Cascade CMS (Blink, department sites, *.ucsd.edu sites managed in the campus CMS) — to follow the correct workflow, pick the right template/module, write valid metadata, meet accessibility and SEO requirements, and publish safely. Trigger when the user mentions Cascade, Blink, "the CMS", a `.ucsd.edu` page, templates, modules, drawers, tabs, metadata, display names, system names, SiteImprove, publish/unpublish, or asks "how do I add/edit/publish a page", "what template should I use", "why is my page not showing", "how do I get CMS access". Also /ucsd-cms.
+description: Create, edit, and publish pages in UC San Diego's Cascade CMS (Blink and department sites). Use for CMS access, templates, modules, metadata, publishing, or a page not showing.
 ---
 
 # UCSD CMS (Hannon Hill Cascade) Authoring
@@ -14,16 +14,6 @@ detail, fetch the linked Blink page rather than relying on memory — Blink is t
 of truth and is updated by the campus web team.
 
 - Training hub: <https://blink.ucsd.edu/technology/websites/training/index.html>
-
-## When to use
-
-- Adding, editing, moving, or deleting a page or folder on a UCSD Cascade site.
-- Choosing a template or module for new content.
-- Writing or fixing page metadata (title, summary, display name, system name).
-- Reviewing a page before publish (accessibility, SEO, links, headings).
-- Publishing to stage or live, unpublishing, or rolling back a version.
-- Managing site users, navigation, or QA via SiteImprove.
-- Onboarding: requesting CMS training and access.
 
 ## Core terminology (quick reference)
 
